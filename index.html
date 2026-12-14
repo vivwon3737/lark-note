@@ -86,7 +86,7 @@
   .saved{color:#00873a}
   .menu-btn{display:none}
   .title-row{display:flex;align-items:flex-end;gap:8px;padding-right:24px}
-  .title-row .title-in{flex:1;min-width:0}
+  .title-row .title-in{flex:1;min-width:0;max-width:none}
   .act{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;flex:none;margin-bottom:4px}
   .act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .act-save{background:#245bdb;color:#fff;border:1px solid #245bdb}
@@ -113,7 +113,12 @@
   .modal button{height:34px;padding:0 16px;border-radius:8px;font-size:14px;border:1px solid var(--line);background:#fff}
   .modal .danger{background:#d83931;border-color:#d83931;color:#fff;font-weight:600}
   .title-in{border:0;outline:none;font:inherit;font-size:20px;font-weight:700;padding:18px 28px 6px;background:transparent;width:100%;max-width:900px}
-  .meta{font-size:12px;color:var(--sub);padding:0 28px 10px}
+  .meta{font-size:12px;color:var(--sub);padding:0 28px 10px;flex:1;min-width:0}
+  .head{display:flex;flex-direction:column;width:100%;max-width:1140px}
+  .meta-row{display:flex;align-items:flex-start;padding-right:24px}
+  .plus-new{width:30px;height:30px;border-radius:50%;border:1.5px solid #245bdb;background:#fff;color:#245bdb;display:flex;align-items:center;justify-content:center;padding:0;flex:none;margin-top:4px;box-shadow:0 1px 4px rgba(36,91,219,.18);transition:background .12s,color .12s,transform .12s}
+  .plus-new:hover{background:#245bdb;color:#fff;transform:scale(1.06)}
+  .plus-new svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
   .scroller{flex:1;overflow:auto;padding:0 18px 30px}
   .page{position:relative;margin:0 auto;max-width:900px;background:var(--paper);border-radius:10px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(31,35,41,.04)}
   .page.lined{background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 32px;background-position:0 39px}
@@ -239,12 +244,17 @@
         </span>
       </span>
     </div>
+    <div class="head">
     <div class="title-row">
       <input class="title-in" id="title" placeholder="제목">
       <button class="act act-save" id="saveBtn" title="지금 저장 (⌘S)"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>저장</button>
       <button class="act act-del" id="delBtn" title="이 노트 삭제"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg>삭제</button>
     </div>
-    <div class="meta" id="meta"></div>
+    <div class="meta-row">
+      <div class="meta" id="meta"></div>
+      <button class="plus-new" id="plusNew" title="새 노트 열기" aria-label="새 노트 열기"><svg viewBox="0 0 24 24"><path d="M12 7v10M7 12h10"/></svg></button>
+    </div>
+    </div>
     <div class="scroller" id="scroller">
       <div class="page lined mode-text" id="page">
         <textarea class="text" id="text" placeholder="여기에 키보드로 메모하세요. 위에서 펜을 고르면 마우스로 그릴 수 있어요."></textarea>
@@ -673,7 +683,9 @@
   $("customColor").oninput = (e) => pickColor(e.target.value);
   $("undo").onclick = undo; $("redo").onclick = redo;
   $("moreBtn").onclick = () => { const n = cur(); n.height += PAGE_STEP; layout(); touch(); $("scroller").scrollBy({top:600, behavior:"smooth"}); };
-  $("newNote").onclick = () => { newNote(); open(db.current); setMode("text"); $("title").focus(); };
+  const startNew = () => { newNote(); open(db.current); setMode("text"); text.focus(); $("scroller").scrollTop = 0; toast("새 노트를 열었어요"); };
+  $("newNote").onclick = startNew;
+  $("plusNew").onclick = startNew;
   $("menuBtn").onclick = () => $("side").classList.toggle("open");
   $("search").oninput = renderList;
   $("title").oninput = (e) => { cur().title = e.target.value; touch(); };
