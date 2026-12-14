@@ -48,7 +48,30 @@
   .wbtn:hover{background:#f2f3f5}
   .wbtn.on{border-color:#bacefd;background:#e1eaff}
   .wbtn i{display:block;border-radius:50%;background:currentColor}
-  .sizeval{font-size:12px;color:var(--sub);width:34px;flex:none;text-align:right}
+  .grp{display:flex;align-items:center;gap:8px;flex:none}
+  .thin{font-size:11px;color:#646a73;flex:none}
+  .bar2{height:56px}
+  .wbtn{width:34px;height:44px;flex-direction:column;gap:3px}
+  .wbtn i{flex:none}
+  .wbtn .px{font-size:10px;color:var(--sub);line-height:1}
+  .wbtn .dotbox{height:24px;display:flex;align-items:center;justify-content:center}
+  .more-wrap{position:relative;flex:none}
+  .more-color{width:26px;height:26px;border-radius:50%;border:1px dashed #8f959e;background:#fff;padding:0;position:relative}
+  .more-color::before,.more-color::after{content:"";position:absolute;left:50%;top:50%;background:#646a73;transform:translate(-50%,-50%)}
+  .more-color::before{width:11px;height:1.6px}
+  .more-color::after{width:1.6px;height:11px}
+  .pop{position:fixed;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(31,35,41,.14);padding:12px;width:208px}
+  .pop-title{font-size:12px;color:var(--sub);margin-bottom:8px}
+  .pop-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .pop-custom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--sub)}
+  .pop-custom input{width:40px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+  .shapes{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shapes button{width:36px;height:34px;border:0;border-right:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;padding:0}
+  .shapes button:last-child{border-right:0}
+  .shapes button:hover{background:#f2f3f5}
+  .shapes button.on{background:#e1eaff}
+  .shapes svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .shapes button.on svg{stroke:var(--sc,#245bdb)}
   .picker{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;padding:0;overflow:hidden;flex:none;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
   .picker input{opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
   /* 그리기 도구: 아이콘 밑에 지금 색을 선으로 표시 */
@@ -151,14 +174,36 @@
     </div>
     <div class="bar2" id="bar2">
       <span class="lbl" id="optLabel">펜</span>
-      <span class="lbl">색상</span>
-      <span id="swatches" style="display:flex;gap:6px;flex:none"></span>
-      <label class="picker" title="다른 색 고르기"><input type="color" id="customColor" value="#1f2329"></label>
+      <span class="grp" id="colorGrp">
+        <span class="lbl">자주 쓰는 색</span>
+        <span id="swatches" style="display:flex;gap:6px;flex:none"></span>
+        <span class="more-wrap">
+          <button class="more-color" id="moreColor" title="다른 색 고르기" aria-label="다른 색 고르기"></button>
+          <div class="pop" id="colorPop" hidden>
+            <div class="pop-title">색 고르기</div>
+            <div class="pop-grid" id="popGrid"></div>
+            <label class="pop-custom">직접 고르기 <input type="color" id="customColor" value="#1f2329"></label>
+          </div>
+        </span>
+      </span>
       <span class="vsep"></span>
-      <span class="lbl">굵기</span>
-      <span id="widths" style="display:flex;gap:2px;flex:none"></span>
-      <input type="range" id="size" min="1" max="40" value="3" style="width:110px;flex:none" aria-label="굵기 직접 조절">
-      <span class="sizeval" id="sizeVal">3px</span>
+      <span class="grp">
+        <span class="lbl">굵기</span>
+        <span class="thin">가늘게</span>
+        <span id="widths" style="display:flex;gap:2px;flex:none"></span>
+        <span class="thin">굵게</span>
+      </span>
+      <span class="vsep"></span>
+      <span class="grp">
+        <span class="lbl">도형</span>
+        <span class="shapes" id="shapes">
+          <button data-shape="line" title="직선 (S)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+          <button data-shape="arrow" title="화살표"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+          <button data-shape="rect" title="사각형 (Shift: 정사각형)"><svg viewBox="0 0 24 24"><rect x="4.5" y="6.5" width="15" height="11" rx="1.5"/></svg></button>
+          <button data-shape="ellipse" title="원 (Shift: 정원)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6.5"/></svg></button>
+          <button data-shape="triangle" title="삼각형"><svg viewBox="0 0 24 24"><path d="M12 4.5l8 14.5H4z"/></svg></button>
+        </span>
+      </span>
     </div>
     <input class="title-in" id="title" placeholder="제목">
     <div class="meta" id="meta"></div>
@@ -180,7 +225,9 @@
   const MARKERS = ["#ffe45c","#ffb36b","#9ff0b1","#9fd2ff","#d3b6ff","#ffb3c7"];
   const WIDTHS = {pen:[1,2,3,5,8,12], marker:[8,12,16,24,32], eraser:[8,14,20,30,40]};
   const BGS = [["plain","무지"],["lined","줄"],["grid","모눈"]];
-  const NAMES = {text:"글자", pen:"펜", marker:"형광펜", eraser:"지우개"};
+  const NAMES = {text:"글자", pen:"펜", marker:"형광펜", eraser:"지우개", shape:"도형"};
+  const SHAPE_NAMES = {line:"직선", arrow:"화살표", rect:"사각형", ellipse:"원", triangle:"삼각형"};
+  const RECENT_MAX = {pen:5, marker:4};
   const pad = (v) => String(v).padStart(2, "0");
   // 2026-12-14 23:20 형식 (목록 제목·저장 시각 표시용)
   const stamp = (t, sec) => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (sec ? ":" + pad(d.getSeconds()) : ""); };
@@ -194,6 +241,12 @@
   function load(){
     try{ const v = JSON.parse(localStorage.getItem(KEY)); if(v && Array.isArray(v.notes)) return v; }catch(e){}
     return {notes:[], current:null};
+  }
+  // 자주 쓰는 색: 실제로 그린 색과 새로 고른 색을 앞에 쌓는다
+  if(!db.recent) db.recent = {pen:["#1f2329","#3370ff","#f54a45"], marker:["#ffe45c","#9ff0b1"]};
+  function useColor(kind, c){
+    const list = db.recent[kind].filter(x => x.toLowerCase() !== c.toLowerCase());
+    list.unshift(c); db.recent[kind] = list.slice(0, RECENT_MAX[kind]);
   }
   let saveTimer = null;
   let lastSaved = null;
@@ -212,7 +265,7 @@
   function touch(){ const n = cur(); if(n){ n.updated = Date.now(); renderMeta(); renderList(); save(); } }
 
   // ---------- 상태 ----------
-  let mode = "text", penColor = COLORS[0], markColor = MARKERS[0];
+  let mode = "text", penColor = COLORS[0], markColor = MARKERS[0], shapeKind = "rect";
   const sizes = {pen:3, marker:16, eraser:20};
   const hist = new Map(), redoMap = new Map();
   const stack = () => { if(!hist.has(db.current)) hist.set(db.current, []); return hist.get(db.current); };
@@ -287,7 +340,49 @@
     const n = cur(); if(!n) return;
     for(const s of n.strokes) drawStroke(ctx, s, scaleX());
   }
+  // ---------- 도형 ----------
+  // 두 점(a: 누른 곳, b: 뗀 곳)으로 도형의 꼭짓점 경로를 만든다. Shift는 정사각형·정원·45도 직선
+  function shapeBox(a, b, square){
+    let [x1,y1] = a, [x2,y2] = b;
+    if(square){ const k = scaleX(); const w = (x2-x1)*k, h = y2-y1, m = Math.max(Math.abs(w), Math.abs(h)); x2 = x1 + Math.sign(w||1)*m/k; y2 = y1 + Math.sign(h||1)*m; }
+    return [x1,y1,x2,y2];
+  }
+  function shapePath(s){
+    const [x1,y1,x2,y2] = [s.a[0], s.a[1], s.b[0], s.b[1]];
+    if(s.kind === "line" || s.kind === "arrow") return [[x1,y1],[x2,y2]];
+    if(s.kind === "rect") return [[x1,y1],[x2,y1],[x2,y2],[x1,y2],[x1,y1]];
+    if(s.kind === "triangle") return [[(x1+x2)/2,y1],[x2,y2],[x1,y2],[(x1+x2)/2,y1]];
+    const out = [], cx = (x1+x2)/2, cy = (y1+y2)/2, rx = Math.abs(x2-x1)/2, ry = Math.abs(y2-y1)/2;
+    for(let i=0;i<=48;i++){ const t = i/48*Math.PI*2; out.push([cx + rx*Math.cos(t), cy + ry*Math.sin(t)]); }
+    return out;
+  }
+  // 지우개 판정용: 도형 테두리를 촘촘한 점으로 펼친다
+  function sampleShape(s){
+    const p = shapePath(s), out = [];
+    for(let i=1;i<p.length;i++){
+      const [ax,ay] = p[i-1], [bx,by] = p[i], n = Math.max(1, Math.ceil(Math.hypot(bx-ax, by-ay) / 6));
+      for(let j=0;j<=n;j++) out.push([ax+(bx-ax)*j/n, ay+(by-ay)*j/n, .5]);
+    }
+    return out.length ? out : [[s.a[0], s.a[1], .5]];
+  }
+  function drawShape(c, s, k){
+    const p = shapePath(s);
+    c.lineWidth = s.size; c.beginPath();
+    p.forEach(([x,y], i) => i ? c.lineTo(x*k, y) : c.moveTo(x*k, y));
+    if(s.kind !== "line" && s.kind !== "arrow") c.closePath();
+    c.stroke();
+    if(s.kind === "arrow"){
+      const [x1,y1] = [s.a[0]*k, s.a[1]], [x2,y2] = [s.b[0]*k, s.b[1]];
+      const ang = Math.atan2(y2-y1, x2-x1), len = Math.max(10, s.size*3.5);
+      c.beginPath();
+      c.moveTo(x2 - len*Math.cos(ang - Math.PI/7), y2 - len*Math.sin(ang - Math.PI/7));
+      c.lineTo(x2, y2);
+      c.lineTo(x2 - len*Math.cos(ang + Math.PI/7), y2 - len*Math.sin(ang + Math.PI/7));
+      c.stroke();
+    }
+  }
   function drawStroke(c, s, k){
+    if(s.tool === "shape"){ c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = s.color; drawShape(c, s, k); c.restore(); return; }
     const pts = s.pts; if(!pts.length) return;
     c.save(); c.lineCap = "round"; c.lineJoin = "round";
     if(s.tool === "marker"){ c.globalAlpha = 0.45; c.globalCompositeOperation = "multiply"; }
@@ -321,11 +416,22 @@
     cv.setPointerCapture(e.pointerId); e.preventDefault();
     const p = pos(e);
     if(mode === "eraser"){ drawing = {erase:true, removed:[]}; eraseAt(p); return; }
+    if(mode === "shape"){ drawing = {tool:"shape", kind:shapeKind, color:penColor, size:sizes.pen, a:[p[0],p[1]], b:[p[0],p[1]], pts:[]}; return; }
     drawing = {tool:mode, color: mode === "marker" ? markColor : penColor, size: sizes[mode], pts:[p]};
     drawStroke(ctx, drawing, scaleX());
   });
   cv.addEventListener("pointermove", (e) => {
     if(!drawing) return;
+    if(drawing.tool === "shape"){
+      const p = pos(e), [x1,y1,x2,y2] = shapeBox(drawing.a, [p[0],p[1]], e.shiftKey && drawing.kind !== "line" && drawing.kind !== "arrow");
+      drawing.b = [x2, y2];
+      if(e.shiftKey && (drawing.kind === "line" || drawing.kind === "arrow")){
+        // 직선·화살표는 Shift로 45도 단위 고정
+        const k = scaleX(), dx = (p[0]-x1)*k, dy = p[1]-y1, ang = Math.round(Math.atan2(dy, dx) / (Math.PI/4)) * (Math.PI/4), r = Math.hypot(dx, dy);
+        drawing.b = [x1 + r*Math.cos(ang)/k, y1 + r*Math.sin(ang)];
+      }
+      redraw(); drawStroke(ctx, drawing, scaleX()); return;
+    }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for(const ev of (evs.length ? evs : [e])){
       const p = pos(ev);
@@ -341,9 +447,17 @@
     const n = cur(), d = drawing; drawing = null;
     if(d.erase){
       if(d.removed.length) pushHistory({type:"erase", items:d.removed});
+    } else if(d.tool === "shape"){
+      const k = scaleX();
+      if(Math.hypot((d.b[0]-d.a[0])*k, d.b[1]-d.a[1]) < 4){ redraw(); return; } // 클릭만 한 경우는 무시
+      d.a = d.a.map(v => Math.round(v*10)/10); d.b = d.b.map(v => Math.round(v*10)/10);
+      d.pts = sampleShape(d).map(p => [Math.round(p[0]*10)/10, Math.round(p[1]*10)/10, .5]);
+      n.strokes.push(d); pushHistory({type:"add", stroke:d}); useColor("pen", d.color); renderOptions();
+      if(maxStrokeY(n) > n.height - 120){ n.height += PAGE_STEP/2; layout(); }
     } else {
       d.pts = d.pts.map(p => [Math.round(p[0]*10)/10, Math.round(p[1]*10)/10, Math.round(p[2]*100)/100]);
       n.strokes.push(d); pushHistory({type:"add", stroke:d});
+      useColor(d.tool === "marker" ? "marker" : "pen", d.color); renderOptions();
       if(maxStrokeY(n) > n.height - 120){ n.height += PAGE_STEP/2; layout(); }
     }
     redraw(); touch();
@@ -384,44 +498,69 @@
     document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
     page.classList.toggle("mode-text", m === "text"); page.classList.toggle("mode-draw", m !== "text");
     cv.style.cursor = m === "eraser" ? "cell" : (m === "text" ? "" : "crosshair");
+    document.querySelectorAll("#shapes [data-shape]").forEach(b => b.classList.toggle("on", m === "shape" && b.dataset.shape === shapeKind));
     renderOptions();
     if(m === "text") text.focus();
   }
-  // 색상·굵기 막대: 글자 모드에서는 펜 설정을 보여 주고, 색이나 굵기를 고르면 펜으로 바뀐다
-  const optTool = () => (mode === "text" ? "pen" : mode);
+  // 색상·굵기 막대: 글자·도형 모드에서는 펜 설정(색·굵기)을 함께 쓴다
+  const optTool = () => (mode === "text" || mode === "shape" ? "pen" : mode);
+  const colorKind = () => (optTool() === "marker" ? "marker" : "pen");
   function renderOptions(){
     const tool = optTool();
-    $("optLabel").textContent = NAMES[tool] + " 설정";
-    // 색상
+    $("optLabel").textContent = (mode === "shape" ? SHAPE_NAMES[shapeKind] : NAMES[tool]) + " 설정";
+    // 색상: 자주 쓰는 색만
     const box = $("swatches"); box.innerHTML = "";
     const colorOn = tool !== "eraser";
-    box.parentElement.querySelectorAll("#swatches, .picker").forEach(e => e.style.display = colorOn ? "" : "none");
+    $("colorGrp").style.display = colorOn ? "" : "none";
     paintToolLines();
+    $("shapes").style.setProperty("--sc", penColor);
     if(colorOn){
-      const set = tool === "marker" ? MARKERS : COLORS, on = tool === "marker" ? markColor : penColor;
+      const kind = colorKind(), on = kind === "marker" ? markColor : penColor;
+      const set = db.recent[kind].slice();
+      if(!set.some(c => c.toLowerCase() === on.toLowerCase())) set.unshift(on);
       $("customColor").value = on;
-      for(const c of set){
+      for(const c of set.slice(0, RECENT_MAX[kind])){
         const b = document.createElement("button"); b.className = "swatch" + (c.toLowerCase() === on.toLowerCase() ? " on" : ""); b.style.background = c; b.title = c;
         b.setAttribute("aria-label", "색 " + c);
         b.onclick = () => pickColor(c);
         box.appendChild(b);
       }
     }
-    // 굵기
+    // 굵기: 점 크기 + 숫자
     const wb = $("widths"); wb.innerHTML = "";
     for(const w of WIDTHS[tool]){
       const b = document.createElement("button"); b.className = "wbtn" + (sizes[tool] === w ? " on" : ""); b.title = w + "px";
       b.setAttribute("aria-label", "굵기 " + w + "px");
-      const i = document.createElement("i"); const dot = Math.max(3, Math.min(24, w * (tool === "pen" ? 1.6 : .7)));
+      const box2 = document.createElement("span"); box2.className = "dotbox";
+      const i = document.createElement("i"); const dot = Math.max(3, Math.min(22, tool === "pen" ? w * 1.6 : w * .62));
       i.style.width = i.style.height = dot + "px";
       if(tool !== "eraser") i.style.background = tool === "marker" ? markColor : penColor;
-      else i.style.background = "transparent", i.style.border = "1.5px solid #8f959e";
-      b.appendChild(i);
+      else { i.style.background = "#fff"; i.style.border = "1.5px solid #8f959e"; }
+      if(i.style.background && /#fff(fff)?$/i.test(tool === "marker" ? markColor : penColor)) i.style.boxShadow = "0 0 0 1px #c9cdd4";
+      box2.appendChild(i);
+      const px = document.createElement("span"); px.className = "px"; px.textContent = w;
+      b.append(box2, px);
       b.onclick = () => setSize(w);
       wb.appendChild(b);
     }
-    $("size").value = sizes[tool]; $("sizeVal").textContent = sizes[tool] + "px";
   }
+  // 다른 색 고르기 창
+  function openColorPop(){
+    const pop = $("colorPop"), grid = $("popGrid"), kind = colorKind();
+    grid.innerHTML = "";
+    for(const c of (kind === "marker" ? MARKERS : COLORS)){
+      const b = document.createElement("button"); b.className = "swatch"; b.style.background = c; b.title = c; b.setAttribute("aria-label", "색 " + c);
+      b.onclick = () => { pickColor(c); pop.hidden = true; };
+      grid.appendChild(b);
+    }
+    const r = $("moreColor").getBoundingClientRect();
+    pop.style.left = Math.min(r.left, innerWidth - 224) + "px"; pop.style.top = (r.bottom + 8) + "px";
+    pop.hidden = false;
+  }
+  $("moreColor").onclick = (e) => { e.stopPropagation(); $("colorPop").hidden ? openColorPop() : ($("colorPop").hidden = true); };
+  $("colorPop").onclick = (e) => e.stopPropagation();
+  document.addEventListener("click", () => { $("colorPop").hidden = true; });
+  document.querySelectorAll("#shapes [data-shape]").forEach(b => b.onclick = () => { shapeKind = b.dataset.shape; setMode("shape"); });
   // 펜·형광펜·지우개 아이콘 밑 선: 색은 지금 색, 두께는 고른 굵기에 맞춰 2~6px
   function paintToolLines(){
     const h = (w, max) => Math.max(2, Math.min(6, Math.round(w / max * 6))) + "px";
@@ -433,13 +572,13 @@
     mb.title = "형광펜 (H) · " + markColor + " · " + sizes.marker + "px";
   }
   function pickColor(c){
-    if(mode === "text" || mode === "eraser") setMode(mode === "eraser" ? "pen" : "pen");
-    if(mode === "marker") markColor = c; else penColor = c;
-    renderOptions();
+    if(mode === "text" || mode === "eraser") setMode("pen");
+    if(mode === "marker"){ markColor = c; useColor("marker", c); } else { penColor = c; useColor("pen", c); }
+    save(); renderOptions();
   }
   function setSize(w){
     if(mode === "text") setMode("pen");
-    sizes[mode] = w; renderOptions();
+    sizes[optTool()] = w; renderOptions();
   }
   function setBg(bg, silent){
     const n = cur(); if(!n) return; n.bg = bg;
@@ -450,7 +589,6 @@
 
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
   document.querySelectorAll("#bgSeg [data-bg]").forEach(b => b.onclick = () => setBg(b.dataset.bg));
-  $("size").oninput = (e) => setSize(+e.target.value);
   $("customColor").oninput = (e) => pickColor(e.target.value);
   $("undo").onclick = undo; $("redo").onclick = redo;
   $("moreBtn").onclick = () => { const n = cur(); n.height += PAGE_STEP; layout(); touch(); $("scroller").scrollBy({top:600, behavior:"smooth"}); };
@@ -498,7 +636,7 @@
     if(mod && e.key.toLowerCase() === "y" && mode !== "text"){ e.preventDefault(); redo(); return; }
     const ae = document.activeElement;
     if(ae === text || ae === $("title") || ae === $("search") || mod) return;
-    const map = {t:"text", p:"pen", h:"marker", e:"eraser"};
+    const map = {t:"text", p:"pen", h:"marker", e:"eraser", s:"shape"};
     const m = map[e.key.toLowerCase()];
     if(m){ setMode(m); e.preventDefault(); }
   });
