@@ -38,8 +38,24 @@
   .tool:disabled{opacity:.35;cursor:default;background:none}
   .swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:none;cursor:pointer;padding:0}
   .swatch.on{box-shadow:0 0 0 2px var(--blue)}
-  .size{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);flex:none}
-  .size input{width:90px}
+  .bar2{height:46px;flex:none;background:#fafbfc;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;overflow-x:auto}
+  .lbl{font-size:12px;color:var(--sub);flex:none}
+  .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none;background:#fff}
+  .seg button{border:0;background:none;height:30px;padding:0 12px;font-size:13px;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:#e1eaff;color:#245bdb;font-weight:600}
+  .wbtn{width:32px;height:32px;border:1px solid transparent;border-radius:6px;background:none;display:flex;align-items:center;justify-content:center;flex:none;padding:0;color:var(--ink)}
+  .wbtn:hover{background:#f2f3f5}
+  .wbtn.on{border-color:#bacefd;background:#e1eaff}
+  .wbtn i{display:block;border-radius:50%;background:currentColor}
+  .sizeval{font-size:12px;color:var(--sub);width:34px;flex:none;text-align:right}
+  .picker{width:26px;height:26px;border:1px solid var(--line);border-radius:50%;padding:0;overflow:hidden;flex:none;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+  .picker input{opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+  .now-color{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line) inset}
+  .vsep{width:1px;height:24px;background:var(--line);margin:0 4px;flex:none}
+  .item .s{font-size:12px;color:#245bdb;margin-top:3px}
+  .group{font-size:12px;font-weight:600;color:var(--sub);padding:12px 10px 4px}
+  .saved{color:#00873a}
   .menu-btn{display:none}
   .title-in{border:0;outline:none;font:inherit;font-size:20px;font-weight:700;padding:18px 28px 6px;background:transparent;width:100%;max-width:900px}
   .meta{font-size:12px;color:var(--sub);padding:0 28px 10px}
@@ -83,15 +99,31 @@
       <button class="tool" data-mode="marker" title="형광펜 (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h3l6-6"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>형광펜</button>
       <button class="tool" data-mode="eraser" title="지우개 (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a2 2 0 010-2.8L13.2 3a2 2 0 012.8 0L21 8a2 2 0 010 2.8L12 20"/></svg>지우개</button>
       <span class="sep"></span>
-      <span id="swatches" style="display:flex;gap:6px;flex:none"></span>
-      <label class="size">굵기 <input type="range" id="size" min="1" max="24" value="3"></label>
-      <span class="sep"></span>
       <button class="tool" id="undo" title="되돌리기 (⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
       <button class="tool" id="redo" title="다시하기 (⇧⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></button>
-      <button class="tool" id="bgBtn" title="종이 바꾸기">줄 노트</button>
+      <span class="sep"></span>
+      <span class="lbl">종이</span>
+      <div class="seg" id="bgSeg">
+        <button data-bg="plain">무지</button>
+        <button data-bg="lined">줄</button>
+        <button data-bg="grid">모눈</button>
+      </div>
       <span class="sep"></span>
       <button class="tool" id="exportBtn" title="그림 파일로 저장">PNG 저장</button>
       <button class="tool" id="delBtn" title="이 노트 삭제" style="color:#c02f2a">삭제</button>
+    </div>
+    <div class="bar2" id="bar2">
+      <span class="lbl" id="optLabel">펜</span>
+      <span class="now-color" id="nowColor" title="지금 색"></span>
+      <span class="vsep"></span>
+      <span class="lbl">색상</span>
+      <span id="swatches" style="display:flex;gap:6px;flex:none"></span>
+      <label class="picker" title="다른 색 고르기"><input type="color" id="customColor" value="#1f2329"></label>
+      <span class="vsep"></span>
+      <span class="lbl">굵기</span>
+      <span id="widths" style="display:flex;gap:2px;flex:none"></span>
+      <input type="range" id="size" min="1" max="40" value="3" style="width:110px;flex:none" aria-label="굵기 직접 조절">
+      <span class="sizeval" id="sizeVal">3px</span>
     </div>
     <input class="title-in" id="title" placeholder="제목">
     <div class="meta" id="meta"></div>
@@ -109,9 +141,14 @@
 <script>
 (() => {
   const KEY = "lark-note.v1";
-  const COLORS = ["#1f2329","#3370ff","#f54a45","#00b42a","#ff7d00","#7f3bf5"];
-  const MARKERS = ["#ffe45c","#9ff0b1","#9fd2ff","#ffb3c7"];
-  const BGS = [["lined","줄 노트"],["grid","모눈"],["plain","무지"]];
+  const COLORS = ["#1f2329","#8f959e","#3370ff","#14c0ff","#00b42a","#f54a45","#ff7d00","#ffc60a","#7f3bf5","#f14bb0","#8b572a","#ffffff"];
+  const MARKERS = ["#ffe45c","#ffb36b","#9ff0b1","#9fd2ff","#d3b6ff","#ffb3c7"];
+  const WIDTHS = {pen:[1,2,3,5,8,12], marker:[8,12,16,24,32], eraser:[8,14,20,30,40]};
+  const BGS = [["plain","무지"],["lined","줄"],["grid","모눈"]];
+  const NAMES = {text:"글자", pen:"펜", marker:"형광펜", eraser:"지우개"};
+  const pad = (v) => String(v).padStart(2, "0");
+  // 2026-12-14 23:20 형식 (목록 제목·저장 시각 표시용)
+  const stamp = (t, sec) => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (sec ? ":" + pad(d.getSeconds()) : ""); };
   const PAGE_STEP = 1200, BASE_W = 900;
 
   const $ = (id) => document.getElementById(id);
@@ -124,14 +161,16 @@
     return {notes:[], current:null};
   }
   let saveTimer = null;
+  let lastSaved = null;
   function flush(){
-    try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); lastSaved = Date.now(); renderMeta(); return true; }
     catch(e){ toast("저장 공간이 부족해요. 오래된 노트를 지워 주세요."); return false; }
   }
   function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250); }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
   function newNote(){
-    const n = {id:uid(), title:"", text:"", strokes:[], bg:"lined", height:PAGE_STEP, created:Date.now(), updated:Date.now()};
+    const now = Date.now();
+    const n = {id:uid(), title:stamp(now) + " 메모", text:"", strokes:[], bg:(cur() && cur().bg) || "lined", height:PAGE_STEP, created:now, updated:now};
     db.notes.unshift(n); db.current = n.id; save(); return n;
   }
   const cur = () => db.notes.find(n => n.id === db.current);
@@ -145,30 +184,43 @@
   const rstack = () => { if(!redoMap.has(db.current)) redoMap.set(db.current, []); return redoMap.get(db.current); };
 
   // ---------- 목록 ----------
-  function fmt(t){
-    const d = new Date(t), now = new Date();
-    return d.toDateString() === now.toDateString()
-      ? d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})
-      : d.toLocaleDateString("ko-KR",{year:"numeric",month:"short",day:"numeric"});
-  }
   const firstLine = (s) => (s || "").split("\n").find(l => l.trim()) || "";
+  const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+  function dayLabel(t){
+    const k = dayKey(t), today = dayKey(Date.now()), y = dayKey(Date.now() - 864e5);
+    const w = "일월화수목금토"[new Date(t).getDay()];
+    return (k === today ? "오늘 · " : k === y ? "어제 · " : "") + k + " (" + w + ")";
+  }
+  // 저장 목록: 마지막 저장 시각 최신순, 날짜별로 묶는다
   function renderList(){
     const q = $("search").value.trim().toLowerCase();
     const list = $("list"); list.innerHTML = "";
-    const items = db.notes.filter(n => !q || (n.title + " " + n.text).toLowerCase().includes(q));
+    const items = db.notes
+      .filter(n => !q || (n.title + " " + n.text).toLowerCase().includes(q))
+      .sort((a, b) => b.updated - a.updated);
     if(!items.length){ list.innerHTML = '<div class="empty">' + (q ? "찾는 노트가 없어요" : "노트가 없어요") + '</div>'; return; }
+    let lastDay = "";
     for(const n of items){
+      const k = dayKey(n.updated);
+      if(k !== lastDay){ const g = document.createElement("div"); g.className = "group"; g.textContent = dayLabel(n.updated); list.appendChild(g); lastDay = k; }
       const el = document.createElement("div");
       el.className = "item" + (n.id === db.current ? " on" : "");
-      const t = document.createElement("div"); t.className = "t"; t.textContent = n.title || firstLine(n.text) || "제목 없음";
+      const t = document.createElement("div"); t.className = "t"; t.textContent = n.title || firstLine(n.text) || stamp(n.created) + " 메모";
+      const s = document.createElement("div"); s.className = "s"; s.textContent = "저장 " + stamp(n.updated, true);
       const d = document.createElement("div"); d.className = "d";
-      d.textContent = fmt(n.updated) + (n.strokes.length ? " · 그림 " + n.strokes.length + "획" : "") + " · " + (n.text.replace(/\s+/g," ").slice(0,40) || "글 없음");
-      el.append(t, d);
+      d.textContent = (n.strokes.length ? "그림 " + n.strokes.length + "획 · " : "") + (n.text.replace(/\s+/g," ").slice(0,40) || "글 없음");
+      el.append(t, s, d);
       el.onclick = () => { open(n.id); $("side").classList.remove("open"); };
       list.appendChild(el);
     }
   }
-  function renderMeta(){ const n = cur(); $("meta").textContent = n ? "마지막 수정 " + new Date(n.updated).toLocaleString("ko-KR") : ""; }
+  function renderMeta(){
+    const n = cur(); if(!n){ $("meta").textContent = ""; return; }
+    $("meta").innerHTML = "";
+    const a = document.createElement("span"); a.textContent = "만든 시각 " + stamp(n.created, true) + " · 마지막 수정 " + stamp(n.updated, true);
+    $("meta").appendChild(a);
+    if(lastSaved){ const b = document.createElement("span"); b.className = "saved"; b.textContent = " · 자동 저장됨 " + stamp(lastSaved, true); $("meta").appendChild(b); }
+  }
 
   function open(id){
     db.current = id;
@@ -297,32 +349,64 @@
     document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
     page.classList.toggle("mode-text", m === "text"); page.classList.toggle("mode-draw", m !== "text");
     cv.style.cursor = m === "eraser" ? "cell" : (m === "text" ? "" : "crosshair");
-    $("size").value = sizes[m] || 3; $("size").disabled = m === "text";
-    renderSwatches();
+    renderOptions();
     if(m === "text") text.focus();
   }
-  function renderSwatches(){
+  // 색상·굵기 막대: 글자 모드에서는 펜 설정을 보여 주고, 색이나 굵기를 고르면 펜으로 바뀐다
+  const optTool = () => (mode === "text" ? "pen" : mode);
+  function renderOptions(){
+    const tool = optTool();
+    $("optLabel").textContent = NAMES[tool] + " 설정";
+    // 색상
     const box = $("swatches"); box.innerHTML = "";
-    if(mode === "eraser" || mode === "text"){ box.style.display = "none"; return; }
-    box.style.display = "flex";
-    const set = mode === "marker" ? MARKERS : COLORS, on = mode === "marker" ? markColor : penColor;
-    for(const c of set){
-      const b = document.createElement("button"); b.className = "swatch" + (c === on ? " on" : ""); b.style.background = c; b.title = c;
-      b.onclick = () => { if(mode === "marker") markColor = c; else penColor = c; renderSwatches(); };
-      box.appendChild(b);
+    const colorOn = tool !== "eraser";
+    box.parentElement.querySelectorAll("#swatches, .picker, #nowColor").forEach(e => e.style.display = colorOn ? "" : "none");
+    if(colorOn){
+      const set = tool === "marker" ? MARKERS : COLORS, on = tool === "marker" ? markColor : penColor;
+      $("nowColor").style.background = on; $("customColor").value = on;
+      for(const c of set){
+        const b = document.createElement("button"); b.className = "swatch" + (c.toLowerCase() === on.toLowerCase() ? " on" : ""); b.style.background = c; b.title = c;
+        b.setAttribute("aria-label", "색 " + c);
+        b.onclick = () => pickColor(c);
+        box.appendChild(b);
+      }
     }
+    // 굵기
+    const wb = $("widths"); wb.innerHTML = "";
+    for(const w of WIDTHS[tool]){
+      const b = document.createElement("button"); b.className = "wbtn" + (sizes[tool] === w ? " on" : ""); b.title = w + "px";
+      b.setAttribute("aria-label", "굵기 " + w + "px");
+      const i = document.createElement("i"); const dot = Math.max(3, Math.min(24, w * (tool === "pen" ? 1.6 : .7)));
+      i.style.width = i.style.height = dot + "px";
+      if(tool !== "eraser") i.style.background = tool === "marker" ? markColor : penColor;
+      else i.style.background = "transparent", i.style.border = "1.5px solid #8f959e";
+      b.appendChild(i);
+      b.onclick = () => setSize(w);
+      wb.appendChild(b);
+    }
+    $("size").value = sizes[tool]; $("sizeVal").textContent = sizes[tool] + "px";
+  }
+  function pickColor(c){
+    if(mode === "text" || mode === "eraser") setMode(mode === "eraser" ? "pen" : "pen");
+    if(mode === "marker") markColor = c; else penColor = c;
+    renderOptions();
+  }
+  function setSize(w){
+    if(mode === "text") setMode("pen");
+    sizes[mode] = w; renderOptions();
   }
   function setBg(bg, silent){
     const n = cur(); if(!n) return; n.bg = bg;
     page.classList.remove("lined","grid","plain"); page.classList.add(bg);
-    $("bgBtn").textContent = BGS.find(b => b[0] === bg)[1];
+    document.querySelectorAll("#bgSeg [data-bg]").forEach(b => b.classList.toggle("on", b.dataset.bg === bg));
     if(!silent) touch();
   }
 
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  $("size").oninput = (e) => { if(mode !== "text") sizes[mode] = +e.target.value; };
+  document.querySelectorAll("#bgSeg [data-bg]").forEach(b => b.onclick = () => setBg(b.dataset.bg));
+  $("size").oninput = (e) => setSize(+e.target.value);
+  $("customColor").oninput = (e) => pickColor(e.target.value);
   $("undo").onclick = undo; $("redo").onclick = redo;
-  $("bgBtn").onclick = () => { const n = cur(); const i = BGS.findIndex(b => b[0] === n.bg); setBg(BGS[(i+1) % BGS.length][0]); };
   $("moreBtn").onclick = () => { const n = cur(); n.height += PAGE_STEP; layout(); touch(); $("scroller").scrollBy({top:600, behavior:"smooth"}); };
   $("newNote").onclick = () => { newNote(); open(db.current); setMode("text"); $("title").focus(); };
   $("menuBtn").onclick = () => $("side").classList.toggle("open");
